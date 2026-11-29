@@ -8,7 +8,7 @@ diff --git a/test/Vagrantfile.tart.mac.erb b/test/Vagrantfile.tart.mac.erb
  
 +  # configure gitlab.test
 +  config.vm.provision "shell", inline: <<-SHELL
-+    echo 10.0.2.2 gitlab.test >> /etc/hosts
++    echo 192.168.64.1 gitlab.test >> /etc/hosts
 +SHELL
 +
  end
