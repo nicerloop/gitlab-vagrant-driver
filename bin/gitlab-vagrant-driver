@@ -48,13 +48,11 @@ config() {
 		# See https://docs.gitlab.com/runner/configuration/advanced-configuration/#the-shells
 		shell="powershell"
 		communicator="winrm"
-		redirection="2>&1 | ForEach-Object { \$_.ToString() }"
 		temp="C:/temp"
 		;;
 	*"macos"*)
 		shell="sh"
 		communicator="ssh"
-		redirection=""
 		temp="/tmp"
 		;;
 	*)
@@ -67,7 +65,6 @@ provider="$provider"
 template="$template"
 image="$image"
 communicator="$communicator"
-redirection="$redirection"
 temp="$temp"
 EOF
 	# job_env passes variables to subsequent stages (prepare, run, cleanup).
@@ -86,7 +83,6 @@ EOF
 	"template": "$template",
 	"image": "$image",
 	"communicator": "$communicator",
-	"redirection": "$redirection",
 	"temp": "$temp"
   }
 }
@@ -137,7 +133,7 @@ run() {
 		echo "failed to upload script $sub_stage" >&2
 		exit "$SYSTEM_FAILURE_EXIT_CODE"
 	}
-	vagrant "$communicator" --command "$temp/$script_name $redirection" || {
+	vagrant "$communicator" --command "$temp/$script_name" || {
 		echo $? >"$BUILD_EXIT_CODE_FILE"
 		echo "failed to execute script $sub_stage" >&2
 		exit "$BUILD_FAILURE_EXIT_CODE"
