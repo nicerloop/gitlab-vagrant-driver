@@ -70,6 +70,11 @@ patch -p 2 < gitlab-runner-config-template.toml.patch
 
 # register gitlab-runner
 
+if ! (vagrant box list | grep -q 'bento/windows-11'); then
+	echo "bento/windows-11 box not installed. Installing..."
+	./build-bento.sh
+fi
+
 gitlab-runner register \
 	--config "$(pwd)/gitlab-runner/config.toml" \
 	--non-interactive \
