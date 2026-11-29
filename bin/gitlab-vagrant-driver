@@ -105,8 +105,9 @@ prepare() {
 	fi
 	test -n "$provider" && provider_args="--provider $provider"
 	test -n "$template" && template_args="--template $template"
+	echo image: "$image"
 	# shellcheck disable=SC2086
-	vagrant init $version_args $template_args "$box_name" --force || {
+	vagrant init $version_args $template_args "$box_name" --force >/dev/null || {
 		echo "failed to initialize Vagrant environment" >&2
 		exit "$SYSTEM_FAILURE_EXIT_CODE"
 	}
