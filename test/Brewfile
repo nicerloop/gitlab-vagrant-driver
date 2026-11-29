@@ -1,4 +1,5 @@
 tap "hashicorp/tap"
+brew "docker-compose"
 brew "git"
 brew "gitlab-runner"
 brew "hashicorp/tap/packer"
