@@ -33,3 +33,57 @@ index e828e15..0f8017f 100644
 -vbox_boot_wait          = "10s"
 +vbox_boot_command       = ["<ctrl><wait><ctrl><wait><ctrl><wait><ctrl><wait><ctrl><wait><ctrl><wait><ctrl><wait><ctrl><wait><ctrl><wait><ctrl><wait><ctrl>"]
  boot_command            = ["<up><wait><up>"]
+
+diff --git a/packer_templates/pkr-plugins.pkr.hcl b/packer_templates/pkr-plugins.pkr.hcl
+index fb83d98..6b049fe 100644
+--- a/packer_templates/pkr-plugins.pkr.hcl
++++ b/packer_templates/pkr-plugins.pkr.hcl
+@@ -26,7 +26,7 @@ packer {
+       source  = "github.com/hashicorp/vagrant"
+     }
+     virtualbox = {
+-      version = ">= 1.0.3"
++      version = ">= 1.1.4"
+       source  = "github.com/hashicorp/virtualbox"
+     }
+     vmware = {
+diff --git a/packer_templates/pkr-sources.pkr.hcl b/packer_templates/pkr-sources.pkr.hcl
+index b318d93..f72d615 100644
+--- a/packer_templates/pkr-sources.pkr.hcl
++++ b/packer_templates/pkr-sources.pkr.hcl
+@@ -159,7 +159,7 @@ locals {
+         ["modifyvm", "{{.Name}}", "--mouse", "usb"],
+         ["modifyvm", "{{.Name}}", "--keyboard", "usb"],
+         ["modifyvm", "{{.Name}}", "--nic-type1", "usbnet"],
+-        ["storagectl", "{{.Name}}", "--name", "IDE Controller", "--remove"],
++        ["storagectl", "{{.Name}}", "--name", "IDE", "--remove"],
+         ] : [
+         ["modifyvm", "{{.Name}}", "--audio-enabled", "off"],
+         ["modifyvm", "{{.Name}}", "--nat-localhostreachable1", "on"],
+@@ -167,7 +167,7 @@ locals {
+         ["modifyvm", "{{.Name}}", "--usb-xhci", "on"],
+         ["modifyvm", "{{.Name}}", "--mouse", "usb"],
+         ["modifyvm", "{{.Name}}", "--keyboard", "usb"],
+-        ["storagectl", "{{.Name}}", "--name", "IDE Controller", "--remove"],
++        ["storagectl", "{{.Name}}", "--name", "IDE", "--remove"],
+       ]
+       ) : (
+       var.os_arch == "aarch64" ? [
+@@ -179,7 +179,7 @@ locals {
+         ["modifyvm", "{{.Name}}", "--graphicscontroller", "qemuramfb"],
+         ["modifyvm", "{{.Name}}", "--mouse", "usb"],
+         ["modifyvm", "{{.Name}}", "--keyboard", "usb"],
+-        ["storagectl", "{{.Name}}", "--name", "IDE Controller", "--remove"],
++        ["storagectl", "{{.Name}}", "--name", "IDE", "--remove"],
+         ] : [
+         ["modifyvm", "{{.Name}}", "--audio-enabled", "off"],
+         ["modifyvm", "{{.Name}}", "--nat-localhostreachable1", "on"],
+@@ -187,7 +187,7 @@ locals {
+         ["modifyvm", "{{.Name}}", "--usb-xhci", "on"],
+         ["modifyvm", "{{.Name}}", "--mouse", "usb"],
+         ["modifyvm", "{{.Name}}", "--keyboard", "usb"],
+-        ["storagectl", "{{.Name}}", "--name", "IDE Controller", "--remove"],
++        ["storagectl", "{{.Name}}", "--name", "IDE", "--remove"],
+       ]
+     )
+   ) : var.vboxmanage
