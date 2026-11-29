@@ -1,0 +1,21 @@
+diff --git a/test/gitlab-runner-config-template.toml b/test/gitlab-runner-config-template.toml
+--- a/test/gitlab-runner-config-template.toml
++++ b/test/gitlab-runner-config-template.toml
+@@ -12,3 +12,17 @@
+ 
+     cleanup_exec = "gitlab-vagrant-driver"
+     cleanup_args = [ "cleanup" ]
++
++  [runners.cache]
++    Type = "s3"
++    Path = "gitlab"
++    Shared = true
++
++  [runners.cache.s3]
++    ServerAddress = "gitlab.test:8333"
++    AccessKey = "access"
++    SecretKey = "secret"
++    BucketName = "gitlab-runner-cache"
++    BucketLocation = "us-east-1"
++    AuthenticationType = "access-key"
++    Insecure = true

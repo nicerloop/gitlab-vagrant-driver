@@ -4,5 +4,6 @@
 /driver.env
 /Vagrantfile
 /.vagrant/
+/gitlab-runner-config-template.toml
 /Vagrantfile.*.erb
 /.playwright-cli/

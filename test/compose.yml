@@ -16,8 +16,27 @@ services:
       - gitlab_config:/etc/gitlab
       - gitlab_logs:/var/log/gitlab
       - gitlab_data:/var/opt/gitlab
+  seaweedfs:
+    # https://github.com/seaweedfs/seaweedfs/wiki/Quick-Start-with-weed-mini
+    # https://github.com/seaweedfs/seaweedfs/wiki/Admin-UI
+    image: chrislusf/seaweedfs:latest
+    restart: always
+    volumes:
+      - seaweedfs_data:/data
+    environment:
+      AWS_ACCESS_KEY_ID: ${SEAWEEDFS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${SEAWEEDFS_SECRET_ACCESS_KEY}
+      S3_BUCKET: ${SEAWEEDFS_S3_BUCKET}
+    command:
+      - mini
+      - -dir=/data
+      - -admin.allowInsecureBind
+    ports:
+      - "${SEAWEEDFS_S3_PORT}:${SEAWEEDFS_S3_PORT}"
+      - "${SEAWEEDFS_ADMIN_PORT}:${SEAWEEDFS_ADMIN_PORT}"
 
 volumes:
   gitlab_config:
   gitlab_logs:
   gitlab_data:
+  seaweedfs_data:

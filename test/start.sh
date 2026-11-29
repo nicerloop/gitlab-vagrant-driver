@@ -47,6 +47,8 @@ browser fill 'input[name="user[login]"]' "root"
 browser fill 'input[name="user[password]"]' "${GITLAB_ROOT_PASSWORD}"
 browser click "getByRole('button', { name: 'Sign In' })"
 echo "logged in with temporary Playwright session"
+browser goto "${GITLAB_URL}"
+browser tab-new "http://${GITLAB_HOST}:${SEAWEEDFS_ADMIN_PORT}"
 
 # get host machine architecture
 
@@ -61,6 +63,10 @@ cp -v ../share/templates/Vagrantfile.vbox.win.erb .
 patch -p 2 < Vagrantfile.vbox.win.erb.patch
 cp -v ../share/templates/Vagrantfile.tart.mac.erb .
 patch -p 2 < Vagrantfile.tart.mac.erb.patch
+
+# prepare gitlab-runner-config-template to inject cache configuration
+cp -v ../share/templates/gitlab-runner-config-template.toml .
+patch -p 2 < gitlab-runner-config-template.toml.patch
 
 # register gitlab-runner
 
@@ -78,7 +84,7 @@ gitlab-runner register \
 	--custom-config-args "image=bento/windows-11" \
 	--custom-config-args "provider=virtualbox" \
 	--custom-config-args "template=$(pwd)/Vagrantfile.vbox.win.erb" \
-	--template-config "$(pwd)/../share/templates/gitlab-runner-config-template.toml"
+	--template-config "$(pwd)/gitlab-runner-config-template.toml"
 
 browser tab-new "${GITLAB_URL}/admin/runners/1"
 
@@ -117,16 +123,49 @@ git clone http://root:${GITLAB_ROOT_TOKEN}@${GITLAB_HOST}:${GITLAB_PORT}/root/te
 	git config --local user.name "Test User"
 	git config --local user.email "test.user@localhost"
 	cat > .gitlab-ci.yml <<EOF
-job:
+stages:
+  - cache_write
+  - cache_read
+
+cache_write_windows:
+  stage: cache_write
   tags:
     - windows
+  cache:
+    key: "cache-windows"
+    paths:
+      - cache/
+    policy: pull-push
   script: |
-    Write-Host "Hello from PowerShell"
+      New-Item -ItemType Directory -Force cache
+      Set-Content cache\test.txt "GitLab Windows Cache OK"
+      Write-Host "Cache file created."
+
+cache_read_windows:
+  stage: cache_read
+  tags:
+    - windows
+  cache:
+    key: "cache-windows"
+    paths:
+      - cache/
+    policy: pull
+  script: |
+      if (Test-Path "cache\test.txt") {
+        Write-Host "SUCCESS: Cache restored."
+        Get-Content cache\test.txt
+      } else {
+        Write-Error "FAILURE: Cache not restored."
+        exit 1
+      }
 EOF
 	git add .
 	git commit -m "add pipeline"
 	git push
 )
 
-browser tab-new "${GITLAB_URL}/root/test-project/-/jobs/1"
-sleep 5 && browser reload
+for job in {1..2}; do
+	browser tab-new "${GITLAB_URL}/root/test-project/-/jobs/$job"
+	sleep 5 && browser reload
+done
+browser tab-new "${GITLAB_URL}/root/test-project/-/pipelines/1"

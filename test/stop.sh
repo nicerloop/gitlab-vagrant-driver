@@ -6,6 +6,7 @@ rm -r -f .playwright-cli
 kill $(cat ./gitlab-runner/.pid)
 rm -r -f gitlab-runner
 rm -f Vagrantfile.*.erb
+rm -f gitlab-runner-config-template.toml
 docker compose down --volumes
 rm -r -f test-project
 grep -q "${GITLAB_HOST}" /etc/hosts && (
