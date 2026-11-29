@@ -93,6 +93,32 @@ gitlab-runner register \
 
 browser tab-new "${GITLAB_URL}/admin/runners/1"
 
+if ! (vagrant plugin list | grep -q 'vagrant-tart'); then
+	echo "vagrant-tart plugin not installed. Installing..."
+	./build-vagrant-tart.sh
+fi
+
+gitlab-runner register \
+	--config "$(pwd)/gitlab-runner/config.toml" \
+	--non-interactive \
+	--url "${GITLAB_URL}" \
+	--registration-token "${GITLAB_RUNNER_REGISTRATION_TOKEN}" \
+	--tag-list macos,macos-$arch,macos-$arch-vagrant-tart \
+	--description "macOS Vagrant Tart" \
+	--limit 2 \
+	--builds-dir "/Users/admin/builds" \
+	--cache-dir "/Users/admin/cache" \
+	--executor "custom" \
+	--custom-config-args "config" \
+	--custom-config-args "image=ghcr.io/cirruslabs/macos-golden-gate-base:latest" \
+	--custom-config-args "provider=tart" \
+	--custom-config-args "template=$(pwd)/Vagrantfile.tart.mac.erb" \
+	--template-config "$(pwd)/gitlab-runner-config-template.toml"
+
+browser tab-new "${GITLAB_URL}/admin/runners/2"
+
+sed -i '' 's/^concurrent = .*/concurrent = 4/' "$(pwd)/gitlab-runner/config.toml"
+
 # run gitlab runner
 
 PATH=$(pwd)/../bin:$PATH gitlab-runner run \
@@ -163,13 +189,45 @@ cache_read_windows:
         Write-Error "FAILURE: Cache not restored."
         exit 1
       }
+
+cache_write_macos:
+  stage: cache_write
+  tags:
+    - macos
+  cache:
+    key: "cache-macos"
+    paths:
+      - cache/
+    policy: pull-push
+  script: |
+      mkdir -p cache
+      echo "GitLab macOS Cache OK" > cache/test.txt
+      echo "Cache file created."
+
+cache_read_macos:
+  stage: cache_read
+  tags:
+    - macos
+  cache:
+    key: "cache-macos"
+    paths:
+      - cache/
+    policy: pull
+  script: |
+      if [ -f "cache/test.txt" ]; then
+        echo "SUCCESS: Cache restored."
+        cat cache/test.txt
+      else
+        echo "FAILURE: Cache not restored." >&2
+        exit 1
+      fi
 EOF
 	git add .
 	git commit -m "add pipeline"
 	git push
 )
 
-for job in {1..2}; do
+for job in 1 2 3 4; do
 	browser tab-new "${GITLAB_URL}/root/test-project/-/jobs/$job"
 	sleep 5 && browser reload
 done

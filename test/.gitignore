@@ -7,3 +7,4 @@
 /gitlab-runner-config-template.toml
 /Vagrantfile.*.erb
 /.playwright-cli/
+/vagrant-tart/
