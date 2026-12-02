@@ -171,6 +171,10 @@ cache_write_windows:
       New-Item -ItemType Directory -Force cache
       Set-Content cache\test.txt "GitLab Windows Cache OK"
       Write-Host "Cache file created."
+  artifacts:
+    paths:
+      - cache/test.txt
+    expire_in: 1 week
 
 cache_read_windows:
   stage: cache_read
@@ -189,6 +193,10 @@ cache_read_windows:
         Write-Error "FAILURE: Cache not restored."
         exit 1
       }
+  artifacts:
+    paths:
+      - cache/test.txt
+    expire_in: 1 week
 
 cache_write_macos:
   stage: cache_write
@@ -203,6 +211,10 @@ cache_write_macos:
       mkdir -p cache
       echo "GitLab macOS Cache OK" > cache/test.txt
       echo "Cache file created."
+  artifacts:
+    paths:
+      - cache/test.txt
+    expire_in: 1 week
 
 cache_read_macos:
   stage: cache_read
@@ -221,6 +233,10 @@ cache_read_macos:
         echo "FAILURE: Cache not restored." >&2
         exit 1
       fi
+  artifacts:
+    paths:
+      - cache/test.txt
+    expire_in: 1 week
 EOF
 	git add .
 	git commit -m "add pipeline"

@@ -133,7 +133,17 @@ run() {
 		echo "failed to upload script $sub_stage" >&2
 		exit "$SYSTEM_FAILURE_EXIT_CODE"
 	}
-	vagrant "$communicator" --command "$temp/$script_name" || {
+	# gitlab-runner actually does not fully support Windows PowerShell 5.1 so we have to use pwsh instead, contrary to documentation https://docs.gitlab.com/runner/shells/
+	# gitlab-runner artifacts-uploader outputs to stderr and generated script fails with Windows PowerShell 5.1 but not with PowerShell 7.
+	# https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell#fix--to-not-be-false-when-native-command-writes-to-stderr
+	if [ "$communicator" = "winrm" ]; then
+		communicator="winrm --shell cmd"
+		command="pwsh -NoProfile -Command \"& $temp/$script_name\""
+	else
+		command="$temp/$script_name"
+	fi
+	# shellcheck disable=SC2086
+	vagrant $communicator --command "$command" || {
 		echo $? >"$BUILD_EXIT_CODE_FILE"
 		echo "failed to execute script $sub_stage" >&2
 		exit "$BUILD_FAILURE_EXIT_CODE"
